@@ -1,0 +1,14 @@
+@startuml estados_conexion
+title Estados de la conexion entre pares (RTCPeerConnection.connectionState)
+skinparam shadowing false
+[*] --> new : new RTCPeerConnection()
+new --> connecting : oferta/respuesta aplicadas,\nICE empieza
+connecting --> connected : par de candidatos valido\n+ DTLS completo
+connecting --> failed : ningun candidato funciona\n(NAT estricto sin TURN)
+connected --> disconnected : se pierde conectividad
+disconnected --> connected : ICE se recupera
+disconnected --> failed : tiempo agotado
+connected --> closed : colgar (pc.close())
+failed --> closed : se libera la conexion
+closed --> [*]
+@enduml

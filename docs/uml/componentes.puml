@@ -1,0 +1,43 @@
+@startuml componentes
+title Diagrama de componentes - Mensajero WebRTC
+skinparam componentStyle uml2
+skinparam shadowing false
+
+package "Navegador (cliente web)" {
+  [Interfaz web\nHTML + CSS + JS] as UI
+  [Captura de medios\ngetUserMedia] as CAP
+  [Conexion entre pares\nRTCPeerConnection] as PC
+  [Chat\nWebSocket] as CHAT
+  [Transferencia de archivos\nRTCDataChannel] as FILE
+  [Cliente de senalizacion\nWebSocket] as SIGC
+  UI --> CAP
+  UI --> CHAT
+  UI --> FILE
+  UI --> PC
+  CAP --> PC : pistas audio/video
+  FILE --> PC : DataChannel
+  PC --> SIGC : SDP + ICE
+  CHAT --> SIGC
+}
+
+package "Nodo (contenedor Docker)" {
+  [Servidor web estatico\n(aiohttp, HTTP)] as WEB
+  [Senalizacion\n(aiohttp, WebSocket /ws)] as SIG
+  [Enlace entre nodos\n(WebSocket /nodos)] as LINK
+  [Registro de eventos\n(logs)] as LOG
+  SIG --> LINK : reenvia a usuarios remotos
+  SIG --> LOG
+  LINK --> LOG
+}
+
+interface "HTTP GET /" as IHTTP
+interface "WS /ws (JSON)" as IWS
+interface "WS /nodos (JSON)" as INODO
+WEB - IHTTP
+SIG - IWS
+LINK - INODO
+UI ..> IHTTP : descarga la interfaz
+SIGC ..> IWS : registro, chat,\noferta/respuesta/candidato
+LINK ..> INODO : al otro nodo
+PC <..> PC : medios y datos P2P\n(SRTP / SCTP sobre DTLS-UDP)
+@enduml

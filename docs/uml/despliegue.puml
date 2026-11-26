@@ -1,0 +1,27 @@
+@startuml despliegue
+title Diagrama de despliegue - Mensajero WebRTC (Docker dentro de VM-SERVIDOR)
+skinparam shadowing false
+
+node "Equipo anfitrion (Windows)\nVirtualBox" as HOST {
+  node "Navegador A\n(Chrome/Edge)" as NA
+  node "Navegador B\n(otra ventana o equipo)" as NB
+  node "VM-SERVIDOR (Ubuntu Server)\nIP 192.168.56.10" as VM {
+    node "Docker Engine" as DE {
+      node "nodo-a\n(contenedor python:3.12-slim)" as A {
+        artifact "servidor.py\n:8080" as SA
+      }
+      node "nodo-b\n(contenedor python:3.12-slim)" as B {
+        artifact "servidor.py\n:8080" as SB
+      }
+      cloud "red-mensajero\n(bridge definida por el usuario,\nDNS interno de Docker)" as NET
+      A -- NET
+      B -- NET
+    }
+  }
+}
+
+NA --> SA : HTTP(S) + WSS\n192.168.56.10:8081 -> 8080
+NB --> SB : HTTP(S) + WSS\n192.168.56.10:8082 -> 8080
+SA <--> SB : WebSocket /nodos\nws:~//nodo-b:8080 y ws:~//nodo-a:8080\n(por nombre)
+NA <..> NB : WebRTC P2P (fase 3)\nSRTP medios / SCTP datos sobre UDP
+@enduml

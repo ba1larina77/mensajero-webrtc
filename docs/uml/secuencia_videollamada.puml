@@ -1,0 +1,40 @@
+@startuml secuencia_videollamada
+title Inicio de una videollamada (senalizacion, oferta, respuesta e ICE)
+skinparam shadowing false
+autonumber
+actor "Ana" as UA
+participant "Navegador A" as A
+participant "nodo-a" as NA
+participant "nodo-b" as NB
+participant "Navegador B" as B
+actor "Luis" as UB
+
+A -> NA : WS registro {usuario: ana}
+B -> NB : WS registro {usuario: luis}
+NB -> NA : presencia {luis conectado}
+NA -> A : usuarios [ana, luis]
+UA -> A : clic "Llamar a luis"
+A -> A : getUserMedia(audio, video)\nnew RTCPeerConnection(iceServers)\naddTrack(...)
+A -> A : createOffer() + setLocalDescription(oferta)
+A -> NA : {tipo: oferta, para: luis, sdp}
+NA -> NB : reenvio por /nodos
+NB -> B : {tipo: oferta, de: ana, sdp}
+B -> UB : "Ana te llama"
+UB -> B : aceptar
+B -> B : getUserMedia + setRemoteDescription(oferta)\ncreateAnswer() + setLocalDescription(respuesta)
+B -> NB : {tipo: respuesta, para: ana, sdp}
+NB -> NA : reenvio
+NA -> A : {tipo: respuesta, sdp}
+A -> A : setRemoteDescription(respuesta)
+par Candidatos ICE (trickle, en ambos sentidos)
+  A -> NA : {tipo: candidato, para: luis}
+  NA -> NB
+  NB -> B : addIceCandidate()
+else
+  B -> NB : {tipo: candidato, para: ana}
+  NB -> NA
+  NA -> A : addIceCandidate()
+end
+A <-> B : comprobaciones de conectividad ICE (STUN)\nDTLS handshake
+A <-> B : medios SRTP (audio/video) directos P2P
+@enduml
