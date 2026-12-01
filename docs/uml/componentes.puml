@@ -6,7 +6,7 @@ skinparam shadowing false
 package "Navegador (cliente web)" {
   [Interfaz web\nHTML + CSS + JS] as UI
   [Captura de medios\ngetUserMedia] as CAP
-  [Conexion entre pares\nRTCPeerConnection] as PC
+  [Conexiones entre pares\nRTCPeerConnection\n(canal media y canal datos)] as PC
   [Chat\nWebSocket] as CHAT
   [Transferencia de archivos\nRTCDataChannel] as FILE
   [Cliente de senalizacion\nWebSocket] as SIGC
@@ -21,7 +21,7 @@ package "Navegador (cliente web)" {
 }
 
 package "Nodo (contenedor Docker)" {
-  [Servidor web estatico\n(aiohttp, HTTP)] as WEB
+  [Servidor web estatico\n(aiohttp, HTTPS autofirmado)] as WEB
   [Senalizacion\n(aiohttp, WebSocket /ws)] as SIG
   [Enlace entre nodos\n(WebSocket /nodos)] as LINK
   [Registro de eventos\n(logs)] as LOG
@@ -30,8 +30,8 @@ package "Nodo (contenedor Docker)" {
   LINK --> LOG
 }
 
-interface "HTTP GET /" as IHTTP
-interface "WS /ws (JSON)" as IWS
+interface "HTTPS GET /" as IHTTP
+interface "WSS /ws (JSON)" as IWS
 interface "WS /nodos (JSON)" as INODO
 WEB - IHTTP
 SIG - IWS

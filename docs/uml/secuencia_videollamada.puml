@@ -16,13 +16,13 @@ NA -> A : usuarios [ana, luis]
 UA -> A : clic "Llamar a luis"
 A -> A : getUserMedia(audio, video)\nnew RTCPeerConnection(iceServers)\naddTrack(...)
 A -> A : createOffer() + setLocalDescription(oferta)
-A -> NA : {tipo: oferta, para: luis, sdp}
+A -> NA : {tipo: oferta, canal: media, para: luis, sdp}
 NA -> NB : reenvio por /nodos
 NB -> B : {tipo: oferta, de: ana, sdp}
 B -> UB : "Ana te llama"
 UB -> B : aceptar
 B -> B : getUserMedia + setRemoteDescription(oferta)\ncreateAnswer() + setLocalDescription(respuesta)
-B -> NB : {tipo: respuesta, para: ana, sdp}
+B -> NB : {tipo: respuesta, canal: media, para: ana, sdp}
 NB -> NA : reenvio
 NA -> A : {tipo: respuesta, sdp}
 A -> A : setRemoteDescription(respuesta)

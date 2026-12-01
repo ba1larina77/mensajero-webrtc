@@ -8,10 +8,10 @@ node "Equipo anfitrion (Windows)\nVirtualBox" as HOST {
   node "VM-SERVIDOR (Ubuntu Server)\nIP 192.168.56.10" as VM {
     node "Docker Engine" as DE {
       node "nodo-a\n(contenedor python:3.12-slim)" as A {
-        artifact "servidor.py\n:8080" as SA
+        artifact "servidor.py\nHTTP :8080 (nodos)\nHTTPS :8443 (navegador)" as SA
       }
       node "nodo-b\n(contenedor python:3.12-slim)" as B {
-        artifact "servidor.py\n:8080" as SB
+        artifact "servidor.py\nHTTP :8080 (nodos)\nHTTPS :8443 (navegador)" as SB
       }
       cloud "red-mensajero\n(bridge definida por el usuario,\nDNS interno de Docker)" as NET
       A -- NET
@@ -20,8 +20,8 @@ node "Equipo anfitrion (Windows)\nVirtualBox" as HOST {
   }
 }
 
-NA --> SA : HTTP(S) + WSS\n192.168.56.10:8081 -> 8080
-NB --> SB : HTTP(S) + WSS\n192.168.56.10:8082 -> 8080
+NA --> SA : HTTPS + WSS\n192.168.56.10:8443 -> 8443\n(certificado autofirmado)
+NB --> SB : HTTPS + WSS\n192.168.56.10:8444 -> 8443
 SA <--> SB : WebSocket /nodos\nws:~//nodo-b:8080 y ws:~//nodo-a:8080\n(por nombre)
-NA <..> NB : WebRTC P2P (fase 3)\nSRTP medios / SCTP datos sobre UDP
+NA <..> NB : WebRTC P2P\nmedia: SRTP (audio/video)\ndatos: SCTP/DTLS (archivos)
 @enduml
