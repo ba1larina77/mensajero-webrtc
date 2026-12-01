@@ -1,4 +1,5 @@
 logs/
+certs/
 __pycache__/
 *.pyc
 .venv/

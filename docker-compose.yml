@@ -1,5 +1,7 @@
 # Mensajero WebRTC - dos nodos en una red Docker propia.
-# Uso:  docker compose up --build
+# Uso:  docker compose up --build -d
+# Navegador:  https://192.168.56.10:8443 (nodo-a)  y  https://192.168.56.10:8444 (nodo-b)
+# Si la VM tiene otra IP:  HOST_IP=<ip> docker compose up --build -d
 services:
   nodo-a:
     build: ./servidor
@@ -8,10 +10,13 @@ services:
     environment:
       NODO_ID: nodo-a
       PEER_URL: ws://nodo-b:8080/nodos   # el otro nodo, por NOMBRE (DNS de Docker)
+      HOST_IP: ${HOST_IP:-192.168.56.10} # IP que se incluye en el certificado HTTPS
     ports:
-      - "8081:8080"                      # navegador/consola del usuario A
+      - "8081:8080"                      # HTTP (pruebas y /salud)
+      - "8443:8443"                      # HTTPS para el navegador del usuario A
     volumes:
       - ./logs:/app/logs
+      - ./certs:/app/certs               # el certificado se conserva entre reinicios
     networks:
       - red-mensajero
     restart: unless-stopped
@@ -23,10 +28,13 @@ services:
     environment:
       NODO_ID: nodo-b
       PEER_URL: ws://nodo-a:8080/nodos
+      HOST_IP: ${HOST_IP:-192.168.56.10}
     ports:
-      - "8082:8080"                      # navegador/consola del usuario B
+      - "8082:8080"
+      - "8444:8443"                      # HTTPS para el navegador del usuario B
     volumes:
       - ./logs:/app/logs
+      - ./certs:/app/certs
     networks:
       - red-mensajero
     restart: unless-stopped

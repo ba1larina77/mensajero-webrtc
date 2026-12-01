@@ -1,10 +1,78 @@
 <!doctype html>
 <html lang="es">
-<head><meta charset="utf-8"><title>Mensajero WebRTC</title></head>
-<body style="font-family:sans-serif;max-width:40rem;margin:3rem auto">
-  <h1>Mensajero WebRTC</h1>
-  <p>Fase 2: el nodo esta funcionando. La interfaz web (chat, videollamada y archivos)
-     se agrega en la fase 3.</p>
-  <p>Estado del nodo: <a href="/salud">/salud</a></p>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mensajero WebRTC</title>
+  <link rel="stylesheet" href="/static/estilos.css">
+</head>
+<body>
+  <!-- Pantalla de entrada -->
+  <section id="pantalla-entrada" class="entrada">
+    <form id="form-entrada" class="tarjeta">
+      <h1>Mensajero WebRTC</h1>
+      <p class="sutil">Nodo: <b id="nombre-nodo">…</b></p>
+      <label for="campo-usuario">Tu nombre de usuario</label>
+      <input id="campo-usuario" autocomplete="off" maxlength="20" placeholder="ej. ana" required>
+      <button type="submit" id="boton-entrar">Entrar</button>
+      <p id="error-entrada" class="error" hidden></p>
+      <p id="aviso-inseguro" class="aviso" hidden>
+        Esta página no está en un contexto seguro (HTTPS): el chat funciona, pero el navegador
+        bloqueará la cámara, el micrófono y la verificación de archivos.
+        Abre la versión <b>https://</b> del nodo.
+      </p>
+    </form>
+  </section>
+
+  <!-- Aplicación -->
+  <section id="pantalla-app" class="app" hidden>
+    <header class="barra">
+      <b>Mensajero WebRTC</b>
+      <span>Usuario: <b id="yo"></b> · <span id="mi-nodo"></span></span>
+    </header>
+
+    <aside class="panel usuarios">
+      <h2>Conectados</h2>
+      <ul id="lista-usuarios"></ul>
+      <p id="sin-usuarios" class="sutil">Esperando a que alguien se conecte…</p>
+      <div class="controles">
+        <button id="boton-llamar" disabled>Llamar</button>
+        <button id="boton-colgar" class="peligro" disabled>Colgar</button>
+        <button id="boton-micro" disabled>Silenciar micro</button>
+        <button id="boton-camara" disabled>Apagar cámara</button>
+      </div>
+    </aside>
+
+    <main class="video">
+      <video id="video-remoto" autoplay playsinline></video>
+      <div id="video-vacio" class="video-vacio">Sin videollamada</div>
+      <video id="video-local" autoplay playsinline muted></video>
+      <div id="llamada-entrante" class="llamada-entrante" hidden>
+        <p><b id="quien-llama"></b> te está llamando</p>
+        <button id="boton-aceptar">Aceptar</button>
+        <button id="boton-rechazar" class="peligro">Rechazar</button>
+      </div>
+    </main>
+
+    <aside class="panel chat">
+      <h2 id="titulo-chat">Elige a alguien de la lista</h2>
+      <div id="mensajes" class="mensajes"></div>
+      <form id="form-chat" class="fila">
+        <input id="campo-mensaje" autocomplete="off" placeholder="Escribe un mensaje…" disabled>
+        <button id="boton-enviar" disabled>Enviar</button>
+      </form>
+      <input id="campo-archivo" type="file" hidden>
+      <button id="boton-adjuntar" disabled>Adjuntar archivo</button>
+      <p id="estado-datos" class="sutil"></p>
+    </aside>
+
+    <footer class="barra-estado">
+      <span id="estado-conexion">Conectando…</span>
+      <span id="estado-llamada">Sin llamada</span>
+      <span id="error-global" class="error"></span>
+    </footer>
+  </section>
+
+  <script src="/static/app.js"></script>
 </body>
 </html>

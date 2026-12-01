@@ -15,8 +15,8 @@ RUN pip install -r requirements.txt
 COPY servidor.py cliente.py ./
 COPY static ./static
 
-# Puerto interno del servidor (se publica en docker-compose.yml).
-EXPOSE 8080
+# Puertos internos: 8080 HTTP (enlace entre nodos) y 8443 HTTPS (navegadores).
+EXPOSE 8080 8443
 
 # Comprueba cada 15 s que el nodo responde.
 HEALTHCHECK --interval=15s --timeout=3s --retries=3 \
