@@ -74,3 +74,18 @@ Autor: Juan Camilo Mejía Henao. Una entrada por sesión de trabajo.
   - La lista inicial de usuarios mostraba "se conectó" para todos; se ignora la primera lista.
   - El certificado cambiaba en cada arranque y el navegador volvía a advertir; ahora se reutiliza desde el volumen `certs/`.
 - **Uso de IA:** Claude escribió el código de la fase 3 y la prueba automática a partir del diseño del informe; el estudiante lo desplegó en VM-SERVIDOR, hizo las pruebas manuales y tomó las capturas.
+
+## Sesión 6: 1 de diciembre de 2026 (despliegue final, pruebas manuales y documento final)
+
+- **Tiempo dedicado:** pendiente de completar por el estudiante.
+- **Qué se hizo:**
+  - `git pull` y `docker compose up --build -d` en VM-SERVIDOR: nodo-a y nodo-b `healthy` con 8443/8444.
+  - Pruebas manuales con dos ventanas («pipe bueno» en nodo-a y «ana» en nodo-b): chat cruzado, videollamada, silenciar y apagar cámara, colgar, rechazo, archivos de 146,6 MB y 495,7 MB verificados, imagen con vista previa, transferencia interrumpida y aviso de desconexión.
+  - Capturas en `capturas 30 nov` y video de demostración.
+  - `docs/documento_final.pdf`: manual técnico, manual de usuario y explicación del proyecto con UML actualizados.
+- **Problemas y solución:**
+  - Los comandos de Docker se ejecutaron primero en PowerShell de Windows (`docker` no reconocido): van en la VM.
+  - `cannot remove container ... is running`: seguían vivos los contenedores de la fase 2; se resolvió con `docker compose down` antes de `up`.
+  - Se clonó el repositorio dentro de sí mismo; se borró la copia interna.
+  - Bloquear la cámara con una llamada ya abierta no genera el error de permiso, porque el navegador conserva la pista activa. El caso se comprobó con la prueba automática.
+- **Uso de IA:** Claude diagnosticó los errores de despliegue y armó el documento final con las capturas del estudiante.

@@ -1,30 +1,27 @@
 @startuml secuencia_archivo
-title Envio de un archivo por fragmentos (RTCDataChannel)
+title Envio de un archivo por fragmentos (RTCDataChannel "archivos", conexion de datos)
 skinparam shadowing false
 autonumber
 participant "Navegador A\n(emisor)" as A
 participant "DataChannel\n(SCTP confiable, ordenado)" as DC
 participant "Navegador B\n(receptor)" as B
 
-A -> A : el usuario elige archivo (ej. 25 MB)\ncalcula SHA-256 (crypto.subtle.digest)
-A -> DC : {tipo: inicio, nombre, tamano, mime, sha256, fragmentos}
+A -> A : el usuario elige un archivo\ncalcula SHA-256 (crypto.subtle.digest)
+A -> DC : {t: inicio, id, nombre, tamano, mime, sha256}
 DC -> B : inicio
-B -> B : prepara buffer y barra de progreso
-loop por cada fragmento de 16 KB
-  A -> A : si bufferedAmount > umbral (1 MB)\nespera evento "bufferedamountlow"
+B -> B : crea la burbuja con barra de progreso
+loop por cada fragmento de 16 KiB
+  A -> A : si bufferedAmount > 4 MB\nespera "bufferedamountlow" (< 1 MB)
   A -> DC : send(fragmento ArrayBuffer)
   DC -> B : fragmento
   B -> B : guarda fragmento, actualiza progreso
 end
-A -> DC : {tipo: fin}
+A -> DC : {t: fin, id}
 DC -> B : fin
 B -> B : une fragmentos en un Blob\ncalcula SHA-256 y compara
-alt hash coincide y tamano correcto
-  B -> DC : {tipo: confirmacion, ok: true}
-  B -> B : enlace de descarga / reproductor
-else no coincide o canal cerrado
-  B -> DC : {tipo: confirmacion, ok: false}
-  B -> B : muestra "archivo interrumpido o corrupto"
-end
-DC -> A : confirmacion
+B -> DC : {t: ok, id, valido}
+B -> B : vista previa (img/audio/video)\n+ enlace "Descargar"
+DC -> A : ok
+A -> A : "Entregado y verificado por el otro extremo"
+note over A, B : si el canal se cierra antes de "fin", los dos lados\nmarcan "Transferencia interrumpida" (error visible)
 @enduml

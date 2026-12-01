@@ -6,6 +6,7 @@ Mensajero de dos nodos (contenedores Docker) conectados por una red propia. Cada
 
 - **Informe de investigación:** [`docs/informe_investigacion.pdf`](docs/informe_investigacion.pdf)
 - **Diagramas UML (fuente PlantUML):** [`docs/uml/`](docs/uml/)
+- **Documento final (manual técnico, manual de usuario, explicación):** [`docs/documento_final.pdf`](docs/documento_final.pdf)
 - **Bitácora:** [`BITACORA.md`](BITACORA.md)
 
 > **Estado: Fase 3 completa.** Chat, videollamada con audio y video, silenciar/apagar cámara, archivos de cualquier tipo (probado con 25 MB) con barra de progreso y verificación SHA-256, y errores visibles.
